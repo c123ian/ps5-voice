@@ -1,11 +1,19 @@
-import sounddevice as sd, numpy as np, httpx, threading, time
+from getpass import getpass
+
+import sounddevice as sd, numpy as np, threading, time
+from openai import OpenAI
 from faster_whisper import WhisperModel
 from piper import PiperVoice, SynthesisConfig
 from openwakeword.model import Model
 
 sr = 16000
-url = "http://192.168.0.97:8081/v1/chat/completions"
 sys_msg = {"role":"system","content":"You are a voice assistant. Reply in one short sentence, written to be spoken aloud: conversational, with natural punctuation. An occasional 'hmm' or 'well,' is fine. No lists, markdown, or emoji."}
+client = OpenAI(
+    api_key=getpass("Audn API key: "),
+    base_url="https://platform.audn.ai/api/v1",
+    timeout=1720.0,
+    max_retries=0,
+)
 
 print("loading models...")
 stt = WhisperModel("base", device="cpu", compute_type="int8")
@@ -41,11 +49,15 @@ def transcribe(a):
     return " ".join(s.text for s in segs).strip()
 
 def ask(text, hist):
-    hist.append({"role":"user","content":text})
-    body = dict(model="any", messages=[sys_msg]+hist, chat_template_kwargs=dict(enable_thinking=False))
-    r = httpx.post(url, json=body, timeout=120); r.raise_for_status()
-    reply = r.json()["choices"][0]["message"]["content"]
-    hist.append({"role":"assistant","content":reply})
+    messages = [sys_msg, *hist, {"role": "user", "content": text}]
+    response = client.chat.completions.create(
+        model="kong",
+        messages=messages,
+        max_tokens=4096,
+    )
+    reply = (response.choices[0].message.content or "").strip()
+    if reply:
+        hist.extend([messages[-1], {"role": "assistant", "content": reply}])
     return reply
 
 def say(text):
@@ -62,5 +74,6 @@ while True:
     print(f"  you: {text}")
     if not text: continue
     reply = ask(text, hist)
-    print(f"  ps5: {reply}")
+    if not reply: continue
+    print(f"  assistant: {reply}")
     say(reply)

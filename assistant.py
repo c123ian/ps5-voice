@@ -7,7 +7,7 @@ from piper import PiperVoice, SynthesisConfig
 from openwakeword.model import Model
 
 sr = 16000
-sys_msg = {"role":"system","content":"You are a voice assistant. Reply in one short sentence, written to be spoken aloud: conversational, with natural punctuation. An occasional 'hmm' or 'well,' is fine. No lists, markdown, or emoji."}
+sys_msg = {"role":"system","content":"You are a voice assistant. Written to be spoken aloud: conversational, with natural punctuation. An occasional 'hmm' or 'well,' is fine. No lists, markdown, or emoji."}
 client = OpenAI(
     api_key=getpass("Audn API key: "),
     base_url="https://platform.audn.ai/api/v1",
@@ -51,7 +51,7 @@ def transcribe(a):
 def ask(text, hist):
     messages = [sys_msg, *hist, {"role": "user", "content": text}]
     response = client.chat.completions.create(
-        model="kong",
+        model="pingu-unchained-10",
         messages=messages,
         max_tokens=4096,
     )

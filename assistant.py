@@ -16,7 +16,8 @@ def load_env(path=".env"):
 
 load_env()
 
-sys_msg = {"role":"system","content":"You are a voice assistant. Written to be spoken aloud: conversational, with natural punctuation. An occasional 'hmm' or 'well,' is fine. No lists, markdown, or emoji."}
+sys_msg = {"role":"system","content":"You are a voice assistant. Written to be spoken aloud: conversational, with natural punctuation. An occasional 'hmm' or 'well,' is fine. No lists, markdown, or emoji. You have no tools and no internet access — answer from your own knowledge. For live data you cannot know (current weather, live scores, breaking news), say so briefly and naturally, like 'I don't have live data for that one.'"}
+
 client = OpenAI(
     api_key=os.environ.get("NEARAI_API_KEY", ""),
     base_url=os.environ.get("NEARAI_BASE_URL", "https://cloud-api.near.ai/v1"),

@@ -1,4 +1,4 @@
-import sounddevice as sd, numpy as np, threading, time, re, os, pathlib
+import sounddevice as sd, numpy as np, threading, time, re, os, pathlib, keyboard
 from faster_whisper import WhisperModel
 from piper import PiperVoice, SynthesisConfig
 from openwakeword.model import Model
@@ -93,9 +93,28 @@ def say(text):
     chunks = [np.frombuffer(c.audio_int16_bytes, dtype=np.int16) for c in voice.synthesize(text, syn_config=syn)]
     sd.play(np.concatenate(chunks), voice.config.sample_rate); sd.wait()
 
-print("Listening for 'hey jarvis'... (Ctrl+C to quit)")
+_paused = threading.Event()
+
+def _toggle_pause():
+    if _paused.is_set():
+        _paused.clear()
+        say("Assistant ready.")
+        print("  [resumed]")
+    else:
+        _paused.set()
+        say("Assistant paused.")
+        print("  [paused]")
+
+keyboard.add_hotkey("pause", _toggle_pause)
+
+print("Listening for 'hey jarvis'... Pause/Break to pause/resume, Ctrl+C to quit")
 while True:
+    if _paused.is_set():
+        time.sleep(0.1)
+        continue
     listen_for_wake()
+    if _paused.is_set():
+        continue
     print("  Listening...")
     a = record()
     text = transcribe(a)
